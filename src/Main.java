@@ -41,36 +41,47 @@ public class Main {
 
     // ===== CARD =====
     public static JPanel cardPanel() {
-        JPanel p = new JPanel();
-        p.setOpaque(true);
+        JPanel p = new JPanel() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(getBackground());
+                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 30, 30);
+                g2.dispose();
+                super.paintComponent(g);
+            }
+        };
+        p.setOpaque(false);
         p.setBackground(card);
-        p.setBorder(new CompoundBorder(
-                new LineBorder(new Color(255,255,255,100),1,true),
-                new EmptyBorder(20,20,20,20)
-        ));
+        p.setBorder(new EmptyBorder(25, 25, 25, 25));
         return p;
     }
 
     // ===== PRETTY BUTTON =====
     public static JButton prettyButton(String text) {
-        JButton b = new JButton(text);
+        JButton b = new JButton(text) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(getBackground());
+                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 20, 20);
+                super.paintComponent(g);
+                g2.dispose();
+            }
+        };
         b.setFont(buttonFont);
         b.setForeground(Color.WHITE);
         b.setBackground(bg3);
         b.setFocusPainted(false);
+        b.setContentAreaFilled(false);
         b.setCursor(new Cursor(Cursor.HAND_CURSOR));
         b.setBorder(new EmptyBorder(12,20,12,20));
 
         b.addMouseListener(new MouseAdapter() {
-            public void mouseEntered(MouseEvent e) {
-                b.setBackground(bg2);
-                b.setBounds(b.getX()-2, b.getY()-2, b.getWidth()+4, b.getHeight()+4);
-            }
-
-            public void mouseExited(MouseEvent e) {
-                b.setBackground(bg3);
-                b.setBounds(b.getX()+2, b.getY()+2, b.getWidth()-4, b.getHeight()-4);
-            }
+            public void mouseEntered(MouseEvent e) { b.setBackground(bg2); }
+            public void mouseExited(MouseEvent e) { b.setBackground(bg3); }
         });
 
         return b;
@@ -87,9 +98,10 @@ public class Main {
         JTextField f = new JTextField();
         f.setFont(normalFont);
         f.setBorder(new CompoundBorder(
-                new LineBorder(bg2,2,true),
-                new EmptyBorder(8,10,8,10)
+                new LineBorder(new Color(200, 200, 200), 2, true),
+                new EmptyBorder(10,12,10,12)
         ));
+        f.setBackground(new Color(250, 250, 250));
         return f;
     }
 
@@ -97,9 +109,10 @@ public class Main {
         JPasswordField f = new JPasswordField();
         f.setFont(normalFont);
         f.setBorder(new CompoundBorder(
-                new LineBorder(bg2,2,true),
-                new EmptyBorder(8,10,8,10)
+                new LineBorder(new Color(200, 200, 200), 2, true),
+                new EmptyBorder(10,12,10,12)
         ));
+        f.setBackground(new Color(250, 250, 250));
         return f;
     }
 
@@ -136,15 +149,15 @@ public class Main {
         line2.setBounds(60,175,450,30);
         frame.add(line2);
 
-        JButton login = prettyButton("[ LOGIN ]");
+        JButton login = prettyButton("Login ➔");
         login.setBounds(70,250,180,55);
         frame.add(login);
 
-        JButton registerUser = prettyButton("{ RENT A VEHICLE }");
+        JButton registerUser = prettyButton("Rent a Vehicle 🛵");
         registerUser.setBounds(270,250,220,55);
         frame.add(registerUser);
 
-        JButton registerOwner = prettyButton("< PUT YOUR VEHICLE ON RENT >");
+        JButton registerOwner = prettyButton("List Your Vehicle 🏷\uFE0F");
         registerOwner.setBounds(510,250,300,55);
         frame.add(registerOwner);
 
@@ -152,9 +165,9 @@ public class Main {
         reviewCard.setLayout(null);
         reviewCard.setBounds(550,380,320,170);
 
-        JLabel r1 = new JLabel("{ 4.9/5 Student Reviews }");
+        JLabel r1 = new JLabel("⭐ 4.9/5 Student Reviews");
         r1.setFont(subtitleFont);
-        r1.setBounds(20,20,250,25);
+        r1.setBounds(20,20,280,25);
         reviewCard.add(r1);
 
         JTextArea ta = new JTextArea("\"Booked a scooty in 2 mins before class. Super easy and affordable!\"\n\n— Riya, UPES");
@@ -187,29 +200,30 @@ public class Main {
         card.setLayout(null);
         card.setBounds(180,80,800,620);
 
-        JLabel t = new JLabel("Welcome Back {#}");
+        JLabel t = new JLabel("Welcome Back ✨");
         t.setFont(titleFont);
-        t.setBounds(180,40,500,50);
+        t.setHorizontalAlignment(SwingConstants.CENTER);
+        t.setBounds(0,40,800,50);
         card.add(t);
 
         JLabel eLabel = heading("Email");
-        eLabel.setBounds(40,80,100,25);
+        eLabel.setBounds(180,120,100,25);
         card.add(eLabel);
 
         JTextField email = field();
-        email.setBounds(40,110,280,40);
+        email.setBounds(180,150,440,45);
         card.add(email);
 
         JLabel pLabel = heading("Password");
-        pLabel.setBounds(40,160,100,25);
+        pLabel.setBounds(180,210,100,25);
         card.add(pLabel);
 
         JPasswordField pass = passwordField();
-        pass.setBounds(40,190,280,40);
+        pass.setBounds(180,240,440,45);
         card.add(pass);
 
-        JButton login = prettyButton("Enter BidholiRide");
-        login.setBounds(250,320,300,55);
+        JButton login = prettyButton("Login securely  🔒");
+        login.setBounds(250,350,300,55);
         card.add(login);
 
         f.add(card);
@@ -248,54 +262,54 @@ public class Main {
     // ===== REGISTER =====
     public static void openRegister(String role) {
         JFrame f = new JFrame("Register");
-        f.setSize(550,550);
+        f.setSize(550,600);
         f.setLocationRelativeTo(null);
         f.setContentPane(new GradientPanel());
         f.setLayout(null);
 
         JPanel card = cardPanel();
         card.setLayout(null);
-        card.setBounds(70,40,390,430);
+        card.setBounds(65,40,400,470);
 
-        JLabel title = new JLabel(role.equals("owner") ? "Become an Owner" : "Create Your Rider Account");
-        title.setFont(new Font("Segoe UI", Font.BOLD, 24));
-        title.setBounds(20,20,350,35);
+        JLabel title = new JLabel(role.equals("owner") ? "💸 Become an Owner" : "🛵 Create Rider Account");
+        title.setFont(new Font("Segoe UI", Font.BOLD, 22));
+        title.setBounds(25,20,350,35);
         card.add(title);
 
         JLabel n = heading("Full Name");
-        n.setBounds(20,75,100,25);
+        n.setBounds(25,75,100,25);
         card.add(n);
 
         JTextField name = field();
-        name.setBounds(20,100,340,40);
+        name.setBounds(25,100,350,45);
         card.add(name);
 
         JLabel e = heading("Email");
-        e.setBounds(20,150,100,25);
+        e.setBounds(25,155,100,25);
         card.add(e);
 
         JTextField email = field();
-        email.setBounds(20,175,340,40);
+        email.setBounds(25,180,350,45);
         card.add(email);
 
         JLabel p = heading("Password");
-        p.setBounds(20,225,100,25);
+        p.setBounds(25,235,100,25);
         card.add(p);
 
         JPasswordField pass = passwordField();
-        pass.setBounds(20,250,340,40);
+        pass.setBounds(25,260,350,45);
         card.add(pass);
 
         JLabel ph = heading("Phone Number");
-        ph.setBounds(20,300,150,25);
+        ph.setBounds(25,315,150,25);
         card.add(ph);
 
         JTextField phone = field();
-        phone.setBounds(20,325,340,40);
+        phone.setBounds(25,340,350,45);
         card.add(phone);
 
-        JButton submit = prettyButton("Join BidholiRide");
-        submit.setBounds(90,380,200,45);
+        JButton submit = prettyButton("Join BidholiRide ✨");
+        submit.setBounds(70,400,260,50);
         card.add(submit);
 
         f.add(card);

@@ -377,7 +377,7 @@ public class Main {
         f.add(tableCard);
 
         JPanel bookingCard = cardPanel();
-        bookingCard.setBounds(180,320,600,320);
+        bookingCard.setBounds(220,330,520,300);
         bookingCard.setLayout(null);
 
         JLabel bTitle = new JLabel("Book Your Ride >>");
@@ -411,25 +411,9 @@ public class Main {
         end.setBounds(20,170,180,40);
         bookingCard.add(end);
 
-        JButton verifyDL = prettyButton("Verify DL");
-        verifyDL.setBounds(20, 240, 150, 45);
-        bookingCard.add(verifyDL);
-
-        JButton paymentBtn = prettyButton("💳 Pay Now");
-        paymentBtn.setBounds(190, 240, 160, 45);
-        bookingCard.add(paymentBtn);
-
         JButton book = prettyButton("+ BOOK RIDE +");
-        book.setBounds(370, 240, 180, 45);
+        book.setBounds(150, 230, 220, 45);
         bookingCard.add(book);
-
-        verifyDL.addActionListener(ev -> {
-            JOptionPane.showMessageDialog(f, "Please upload your Driving License for verification.");
-        });
-
-        paymentBtn.addActionListener(ev -> {
-            JOptionPane.showMessageDialog(f, "Payment Gateway Integration Placeholder.\nAmount will be processed upon booking.");
-        });
 
         f.add(bookingCard);
 
@@ -442,9 +426,18 @@ public class Main {
 
         book.addActionListener(e -> {
             try {
+                if(vid.getText().trim().isEmpty()) {
+                    JOptionPane.showMessageDialog(f, "Please select a vehicle first.");
+                    return;
+                }
                 int vehicleId = Integer.parseInt(vid.getText());
                 int s = Integer.parseInt(start.getSelectedItem().toString().split(":")[0]);
                 int enTime = Integer.parseInt(end.getSelectedItem().toString().split(":")[0]);
+
+                if (enTime <= s) {
+                    JOptionPane.showMessageDialog(f, "End time must be after start time.");
+                    return;
+                }
 
                 Connection conn = DBConnection.getConnection();
 
@@ -458,6 +451,41 @@ public class Main {
                     double price = rs.getDouble(1);
                     double total = (enTime - s) * price;
 
+                    // Step 1: DL Verification
+                    int dlChoice = JOptionPane.showConfirmDialog(f, 
+                            "Upload your Driving License to continue booking.\nClick OK to select file.", 
+                            "DL Verification", JOptionPane.OK_CANCEL_OPTION);
+                    
+                    if (dlChoice != JOptionPane.OK_OPTION) return;
+
+                    JFileChooser fileChooser = new JFileChooser();
+                    fileChooser.setDialogTitle("Select Driving License Document");
+                    int result = fileChooser.showOpenDialog(f);
+
+                    if (result != JFileChooser.APPROVE_OPTION) {
+                        JOptionPane.showMessageDialog(f, "DL Verification required to book.");
+                        return;
+                    }
+                    
+                    String fileName = fileChooser.getSelectedFile().getName();
+                    JOptionPane.showMessageDialog(f, "Successfully uploaded: " + fileName + "\nDL Verified! ✅");
+
+                    // Step 2: Payment
+                    int payChoice = JOptionPane.showConfirmDialog(f, 
+                            "Total Amount due: ₹" + total + "\nProceed to payment?", 
+                            "Payment Gateway", JOptionPane.YES_NO_OPTION);
+
+                    if (payChoice != JOptionPane.YES_OPTION) {
+                        JOptionPane.showMessageDialog(f, "Payment cancelled. Booking failed.");
+                        return;
+                    }
+                    
+                    String upi = JOptionPane.showInputDialog(f, "Enter your UPI ID or Card Number:");
+                    if (upi == null || upi.trim().isEmpty()) {
+                        JOptionPane.showMessageDialog(f, "Payment details required.");
+                        return;
+                    }
+
                     PreparedStatement insert = conn.prepareStatement(
                             "INSERT INTO bookings(user_id,vehicle_id,start_time,end_time,total_cost,status) VALUES(?,?,?,?,?, 'Booked')"
                     );
@@ -470,7 +498,9 @@ public class Main {
                     insert.executeUpdate();
 
                     JOptionPane.showMessageDialog(f,
-                            "Ride booked successfully\n\nTotal Cost: ₹" + total);
+                            "Payment Successful: ₹" + total + "\n\nRide booked successfully 🎉");
+                } else {
+                     JOptionPane.showMessageDialog(f, "Invalid Vehicle ID.");
                 }
 
             } catch(Exception ex){

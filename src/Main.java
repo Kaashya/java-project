@@ -208,7 +208,7 @@ public class Main {
         pass.setBounds(40,190,280,40);
         card.add(pass);
 
-        JButton login = prettyButton("🚀 Enter BidholiRide");
+        JButton login = prettyButton("Enter BidholiRide");
         login.setBounds(250,320,300,55);
         card.add(login);
 
@@ -234,7 +234,7 @@ public class Main {
                         userDashboard(rs.getInt("user_id"));
                     }
                 } else {
-                    JOptionPane.showMessageDialog(f, "Wrong email or password 😭");
+                    JOptionPane.showMessageDialog(f, "Wrong email or password");
                 }
 
             } catch(Exception ex){
@@ -257,7 +257,7 @@ public class Main {
         card.setLayout(null);
         card.setBounds(70,40,390,430);
 
-        JLabel title = new JLabel(role.equals("owner") ? "💸 Become an Owner" : "🛵 Create Your Rider Account");
+        JLabel title = new JLabel(role.equals("owner") ? "Become an Owner" : "Create Your Rider Account");
         title.setFont(new Font("Segoe UI", Font.BOLD, 24));
         title.setBounds(20,20,350,35);
         card.add(title);
@@ -294,7 +294,7 @@ public class Main {
         phone.setBounds(20,325,340,40);
         card.add(phone);
 
-        JButton submit = prettyButton("✨ Join BidholiRide");
+        JButton submit = prettyButton("Join BidholiRide");
         submit.setBounds(90,380,200,45);
         card.add(submit);
 
@@ -315,7 +315,7 @@ public class Main {
                 ps.setString(5, phone.getText());
 
                 ps.executeUpdate();
-                JOptionPane.showMessageDialog(f, "Account created successfully 💖");
+                JOptionPane.showMessageDialog(f, "Account created successfully");
                 f.dispose();
 
             } catch(Exception ex){
@@ -377,7 +377,7 @@ public class Main {
         f.add(tableCard);
 
         JPanel bookingCard = cardPanel();
-        bookingCard.setBounds(220,340,520,260);
+        bookingCard.setBounds(180,320,600,320);
         bookingCard.setLayout(null);
 
         JLabel bTitle = new JLabel("Book Your Ride >>");
@@ -411,9 +411,25 @@ public class Main {
         end.setBounds(20,170,180,40);
         bookingCard.add(end);
 
+        JButton verifyDL = prettyButton("Verify DL");
+        verifyDL.setBounds(20, 240, 150, 45);
+        bookingCard.add(verifyDL);
+
+        JButton paymentBtn = prettyButton("💳 Pay Now");
+        paymentBtn.setBounds(190, 240, 160, 45);
+        bookingCard.add(paymentBtn);
+
         JButton book = prettyButton("+ BOOK RIDE +");
-        book.setBounds(260,170,180,45);
+        book.setBounds(370, 240, 180, 45);
         bookingCard.add(book);
+
+        verifyDL.addActionListener(ev -> {
+            JOptionPane.showMessageDialog(f, "Please upload your Driving License for verification.");
+        });
+
+        paymentBtn.addActionListener(ev -> {
+            JOptionPane.showMessageDialog(f, "Payment Gateway Integration Placeholder.\nAmount will be processed upon booking.");
+        });
 
         f.add(bookingCard);
 
@@ -454,7 +470,7 @@ public class Main {
                     insert.executeUpdate();
 
                     JOptionPane.showMessageDialog(f,
-                            "Ride booked successfully 🎉\n\nTotal Cost: ₹" + total);
+                            "Ride booked successfully\n\nTotal Cost: ₹" + total);
                 }
 
             } catch(Exception ex){
